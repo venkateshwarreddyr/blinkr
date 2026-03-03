@@ -1,0 +1,12 @@
+dist/
+node_modules/
+coverage/
+.nest/
+*.js.map
+*.d.ts
+!.eslintrc.js
+.env
+*.log
+.DS_Store
+cdk.out/
+cdk.context.json
