@@ -5,7 +5,8 @@ coverage/
 *.js.map
 *.d.ts
 !.eslintrc.js
-.env
+.env*
+!.env.example
 *.log
 .DS_Store
 cdk.out/
