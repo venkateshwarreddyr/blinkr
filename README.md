@@ -4,18 +4,15 @@ Distributed URL shortener at scale — **10K writes/sec** and **100K reads/sec**
 
 ## Architecture
 
-```
-CloudFront Edge Cache (geo-routing, 60s TTL)
-  → ALB → ECS Fargate API pods
-    → L1 LRU Cache (in-process, 10K entries, ~μs)
-      → L2 Redis/ElastiCache via Consistent Hash Ring (~0.3ms)
-        → DynamoDB GetItem (~3ms, cache-aside backfill)
-  → 302 Redirect + fire-and-forget SQS click event
+![System Architecture](docs/images/architecture.png)
 
-SQS Analytics Queue → ECS Fargate Worker pods
-  → Geo lookup + UA parsing → DynamoDB Analytics table
-  → Atomic clickCount increment
-```
+### Cache Lookup Strategy
+
+![Cache Lookup Strategy](docs/images/cache-strategy.png)
+
+### Redirect Flow (Hot Path)
+
+![Redirect Flow](docs/images/redirect-flow.png)
 
 ## Tech Stack
 
@@ -62,6 +59,36 @@ DELETE /api/v1/urls/:code
 GET /health
 ```
 
+### Create Short URL
+
+![Create URL Flow](docs/images/create-url-flow.png)
+
+### Analytics Processing
+
+![Analytics Processing](docs/images/analytics-processing.png)
+
+## Data Model
+
+![Data Model](docs/images/data-model.png)
+
+### URL Lifecycle
+
+![URL Lifecycle](docs/images/url-lifecycle.png)
+
+### ID Generation
+
+![ID Generation](docs/images/id-generation.png)
+
+## Infrastructure
+
+7 CDK stacks: Network → Storage + Cache + Queue → Compute → CDN → Observability
+
+![Infrastructure Stacks](docs/images/infra-stacks.png)
+
+```bash
+cd infra/cdk && npm ci && npx cdk deploy --all
+```
+
 ## Quick Start
 
 ```bash
@@ -106,10 +133,10 @@ src/
 └── e2e/             Full redirect flow
 ```
 
-## Infrastructure
+## Documentation
 
-7 CDK stacks: Network → Storage + Cache + Queue → Compute → CDN → Observability
+Detailed diagrams and documentation available in the [`docs/`](docs/) folder:
 
-```bash
-cd infra/cdk && npm ci && npx cdk deploy --all
-```
+- [**Architecture**](docs/architecture.md) — System overview, cache strategy, and CDK infrastructure stacks
+- [**API Flows**](docs/api-flow.md) — Sequence diagrams for URL creation, redirect, and analytics processing
+- [**Data Model**](docs/data-model.md) — DynamoDB table schemas, URL lifecycle, and ID generation flow

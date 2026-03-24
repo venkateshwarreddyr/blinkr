@@ -4,7 +4,7 @@ install:
 	npm ci
 
 dev:
-	docker compose -f docker/docker-compose.yml up -d localstack localstack-init redis otel-collector
+	docker-compose -f docker/docker-compose.yml up -d localstack localstack-init redis otel-collector
 	@sleep 5
 	APP_MODE=all USE_LOCALSTACK=true PORT=8000 \
 	SQS_ANALYTICS_QUEUE_URL=http://localhost:4566/000000000000/url-analytics \
@@ -12,7 +12,7 @@ dev:
 	npm run start:dev
 
 localstack:
-	docker compose -f docker/docker-compose.yml up -d localstack localstack-init redis
+	docker-compose -f docker/docker-compose.yml up -d localstack localstack-init redis
 
 lint:
 	npm run lint
@@ -39,10 +39,10 @@ build:
 	docker build -f docker/Dockerfile -t url-shortener:local .
 
 up:
-	docker compose -f docker/docker-compose.yml up --build
+	docker-compose -f docker/docker-compose.yml up --build
 
 down:
-	docker compose -f docker/docker-compose.yml down
+	docker-compose -f docker/docker-compose.yml down
 
 cdk-synth:
 	cd infra/cdk && npm ci && npx cdk synth
